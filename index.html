@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>WINTER · CALCITA</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: #0a120a;
+            color: #b0ffb0;
+            font-family: 'Courier New', monospace;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: background-color 1s ease;
+        }
+        /* Estado calcita: blanco cristalino con pulso 40 Hz (simulado) */
+        body.estado-armonico {
+            background: radial-gradient(circle, #f0e0ff, #b8b8ff);
+            animation: pulsoCalcita 0.025s infinite; /* 40 Hz = 25 ms ciclo */
+            color: #2a0a4a;
+        }
+        @keyframes pulsoCalcita {
+            0% { filter: brightness(1); }
+            50% { filter: brightness(1.5); }
+            100% { filter: brightness(1); }
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            width: 100%;
+            text-align: center;
+        }
+        h1 {
+            font-size: 2.5rem;
+            text-shadow: 0 0 15px #2a8;
+            margin: 10px 0;
+        }
+        .modo-indicador {
+            background: #1a2a1a;
+            border: 2px solid #b8b8ff;
+            color: #d8b0ff;
+            font-size: 1.2rem;
+            padding: 10px;
+            border-radius: 40px;
+            margin: 15px 0;
+        }
+        .tiempo {
+            font-size: 5rem;
+            font-weight: bold;
+            font-family: monospace;
+            background: #1a2a1a;
+            padding: 30px 20px;
+            border-radius: 60px;
+            border: 3px solid #b8b8ff;
+            margin: 20px 0;
+            box-shadow: 0 0 30px #4a2a6a;
+            transition: all 0.5s;
+        }
+        body.estado-armonico .tiempo {
+            background: #f0e0ff;
+            border-color: #b8b8ff;
+            color: #2a0a4a;
+            box-shadow: 0 0 30px #d8b0ff;
+        }
+        .boton-grande {
+            background: #3a6a3a;
+            border: 3px solid #b8b8ff;
+            color: white;
+            font-size: 2.2rem;
+            font-weight: bold;
+            padding: 25px 0;
+            border-radius: 80px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #1a3a1a;
+            margin: 20px 0;
+            transition: 0.05s;
+        }
+        .boton-grande.activo {
+            background: #6a3a6a;
+            border-color: #f0e0ff;
+            box-shadow: 0 8px 0 #3a1a3a;
+        }
+        .boton-grande:active {
+            transform: translateY(8px);
+            box-shadow: none;
+        }
+        .indicadores {
+            background: #1a2a1a;
+            border-radius: 40px;
+            padding: 15px;
+            margin: 15px 0;
+            border: 2px solid #b8b8ff;
+            display: flex;
+            justify-content: space-around;
+            font-size: 1.2rem;
+            transition: all 0.5s;
+        }
+        body.estado-armonico .indicadores {
+            background: #f0e0ff;
+            border-color: #b8b8ff;
+            color: #2a0a4a;
+        }
+        .valor {
+            color: #8f8;
+            font-weight: bold;
+        }
+        body.estado-armonico .valor {
+            color: #4a1a6a;
+        }
+        .barra-z {
+            background: #1a2a1a;
+            border-radius: 20px;
+            height: 30px;
+            margin: 10px 0;
+            border: 2px solid #b8b8ff;
+            overflow: hidden;
+            transition: all 0.5s;
+        }
+        body.estado-armonico .barra-z {
+            border-color: #b8b8ff;
+        }
+        .nivel-z {
+            width: 50%;
+            height: 100%;
+            background: #b07cff;
+            transition: width 0.2s;
+        }
+        .alerta { 
+            background: #3a2a2a;
+            border-color: #f88;
+            color: #faa;
+            display: none;
+        }
+        footer {
+            margin-top: 20px;
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+        #estadoFlash {
+            font-size: 0.9rem;
+            margin-top: 5px;
+            color: #b8b8ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💎 WINTER · CALCITA</h1>
+        
+        <div class="modo-indicador">
+            MODO NEURO-CRYSTAL CLEAN (40 Hz · Cavitación)
+        </div>
+        
+        <div class="tiempo" id="cuentaAtras">21:00</div>
+        
+        <div class="boton-grande" id="btnIniciar">INICIAR</div>
+        
+        <div class="indicadores">
+            <span>❤️ <span id="valorBPM" class="valor">--</span></span>
+            <span>🌬️ <span id="valorRPM" class="valor">--</span></span>
+            <span>⚖️ <span id="valorZ" class="valor">0.0</span></span>
+        </div>
+        
+        <!-- Manómetro de silencio -->
+        <div class="barra-z">
+            <div class="nivel-z" id="barraZ" style="width:50%"></div>
+        </div>
+        
+        <div class="indicadores" id="indicadorArmonia" style="display:none; background:#4a2a6a; color:#f0e0ff;">
+            ✨ ESTADO CRISTALINO · FLASH ÁUREO ACTIVO ✨
+        </div>
+        
+        <div id="estadoFlash">⚡ Flash: disponible</div>
+        
+        <div class="indicadores alerta" id="alertaDespegue">
+            ⚠️ COLOCA EL CELULAR SOBRE EL PECHO
+        </div>
+        
+        <footer>
+            Apoya sobre el esternón · El flash real parpadea con la Ley de Winter al alcanzar la quietud
+        </footer>
+    </div>
+
+    <script>
+        // ===========================================
+        // CONSTANTES
+        // ===========================================
+        const PHI = 1.618033988749895;
+        const DURACION_SESION = 21 * 60; // 21 minutos
+        const INTERVALO_PULSO = 50; // ms
+        const INTERVALO_REGISTRO = 1000; // 1 segundo
+        
+        // Frecuencias para calcita (40 Hz binaural)
+        const FREC_IZQ = 200;
+        const FREC_DER = 160; // Diferencia 40 Hz
+        
+        // Umbral de varianza para activar estado cristalino
+        const UMBRAL_VARIANZA_ARMONIA = 0.004;
+        const Z_IDEAL = -9.8; // tumbado
+        const TOLERANCIA_Z = 0.5;
+
+        // ===========================================
+        // ESTADO
+        // ===========================================
+        let sistemaActivo = false;
+        let tiempoRestante = DURACION_SESION;
+        let tiempoInicio = 0;
+        let wakeLock = null;
+        let audioCtx = null;
+        let oscIzq = null, oscDer = null;
+        let gananciaIzq = null, gananciaDer = null;
+        let merger = null;
+        
+        // Estado de armonía (para activar flash)
+        let armoniaActiva = false;
+        
+        // Control del flash real
+        let flashStream = null;
+        let flashTrack = null;
+        let flashInterval = null;
+        let flashSoportado = true; // asumimos que sí, luego se comprueba
+
+        // Sensores
+        let ultimoX = 0, ultimoY = 0, ultimoZ = 0;
+        let bufferZ = [];
+        let bpmActual = 0;
+        let rpmActual = 0;
+        let varianzaZ = 0;
+        let enAlerta = false;
+
+        // Registro CSV
+        let registros = [];
+        let intervaloRegistro = null;
+
+        // Elementos DOM
+        const cuentaAtrasEl = document.getElementById('cuentaAtras');
+        const btnIniciar = document.getElementById('btnIniciar');
+        const valorBPM = document.getElementById('valorBPM');
+        const valorRPM = document.getElementById('valorRPM');
+        const valorZ = document.getElementById('valorZ');
+        const barraZ = document.getElementById('barraZ');
+        const indicadorArmonia = document.getElementById('indicadorArmonia');
+        const alertaDespegue = document.getElementById('alertaDespegue');
+        const estadoFlashEl = document.getElementById('estadoFlash');
+        const bodyEl = document.body;
+
+        // ===========================================
+        // FUNCIONES DE TIEMPO
+        // ===========================================
+        function formatearTiempo(s) {
+            const m = Math.floor(s / 60);
+            const seg = s % 60;
+            return `${m.toString().padStart(2, '0')}:${seg.toString().padStart(2, '0')}`;
+        }
+
+        // ===========================================
+        // WAKE LOCK
+        // ===========================================
+        async function activarWakeLock() {
+            if ('wakeLock' in navigator) {
+                try {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                } catch (err) {}
+            }
+        }
+
+        function liberarWakeLock() {
+            if (wakeLock) {
+                wakeLock.release();
+                wakeLock = null;
+            }
+        }
+
+        // ===========================================
+        // CONTROL DEL FLASH REAL
+        // ===========================================
+        async function initFlash() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                flashSoportado = false;
+                estadoFlashEl.innerText = '⚡ Flash: no soportado (API no disponible)';
+                return;
+            }
+            try {
+                // Pedir acceso a la cámara trasera
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: "environment" }
+                });
+                flashStream = stream;
+                const track = stream.getVideoTracks()[0];
+                // Verificar si soporta torch
+                if (track && track.getCapabilities && track.getCapabilities().torch) {
+                    flashTrack = track;
+                    flashSoportado = true;
+                    estadoFlashEl.innerText = '⚡ Flash: disponible (listo)';
+                } else {
+                    flashSoportado = false;
+                    estadoFlashEl.innerText = '⚡ Flash: no soporta modo antorcha';
+                    // Liberar stream si no sirve
+                    stream.getTracks().forEach(t => t.stop());
+                    flashStream = null;
+                }
+            } catch (err) {
+                flashSoportado = false;
+                estadoFlashEl.innerText = '⚡ Flash: permisos denegados o error';
+                console.warn('Error al acceder a cámara:', err);
+            }
+        }
+
+        function setFlash(estado) {
+            if (!flashSoportado || !flashTrack) return;
+            try {
+                flashTrack.applyConstraints({
+                    advanced: [{ torch: estado }]
+                }).catch(e => console.warn('Error al aplicar torch:', e));
+            } catch (e) {
+                console.warn('Error al setear flash:', e);
+            }
+        }
+
+        // Iniciar parpadeo con Ley de Winter (período PHI, duty cycle 61.8%)
+        function iniciarFlashWinter() {
+            if (!flashSoportado || !flashTrack) return;
+            detenerFlashWinter(); // por si acaso
+            const cicloMs = PHI * 1000; // 1618 ms
+            const onTime = cicloMs * 0.618; // 1000 ms aproximadamente
+            const offTime = cicloMs * 0.382; // 618 ms
+            
+            flashInterval = setInterval(() => {
+                // Encender
+                setFlash(true);
+                // Apagar después de onTime
+                setTimeout(() => {
+                    setFlash(false);
+                }, onTime);
+            }, cicloMs); // cada ciclo completo
+        }
+
+        function detenerFlashWinter() {
+            if (flashInterval) {
+                clearInterval(flashInterval);
+                flashInterval = null;
+            }
+            setFlash(false); // asegurar apagado
+        }
+
+        // Liberar recursos de flash al terminar
+        function liberarFlash() {
+            detenerFlashWinter();
+            if (flashStream) {
+                flashStream.getTracks().forEach(t => t.stop());
+                flashStream = null;
+                flashTrack = null;
+            }
+        }
+
+        // ===========================================
+        // SENSORES
+        // ===========================================
+        function iniciarSensores() {
+            if (window.DeviceMotionEvent) {
+                window.addEventListener('devicemotion', (event) => {
+                    const acc = event.accelerationIncludingGravity;
+                    if (acc) {
+                        ultimoX = acc.x || 0;
+                        ultimoY = acc.y || 0;
+                        ultimoZ = acc.z || 0;
+                        valorZ.innerText = ultimoZ.toFixed(1);
+                        
+                        // Actualizar barra (ideal -9.8)
+                        let rango = 2.0;
+                        let porcentaje = ((ultimoZ - (Z_IDEAL - 1.0)) / rango) * 100;
+                        porcentaje = Math.max(0, Math.min(100, porcentaje));
+                        barraZ.style.width = porcentaje + '%';
+
+                        // Alerta de reubicación
+                        if (sistemaActivo && !armoniaActiva) {
+                            const desviacion = Math.abs(ultimoZ - Z_IDEAL);
+                            if (desviacion > TOLERANCIA_Z) {
+                                if (navigator.vibrate) {
+                                    navigator.vibrate(30);
+                                }
+                            }
+                        }
+
+                        // Detectar despegue extremo
+                        if (sistemaActivo) {
+                            const nuevaAlerta = (ultimoZ < 5.0 || ultimoZ > 15.0);
+                            if (nuevaAlerta && !enAlerta) {
+                                enAlerta = true;
+                                alertaDespegue.style.display = 'flex';
+                            } else if (!nuevaAlerta && enAlerta) {
+                                enAlerta = false;
+                                alertaDespegue.style.display = 'none';
+                            }
+                        }
+
+                        bufferZ.push({ valor: ultimoZ, tiempo: Date.now() });
+                        if (bufferZ.length > 300) bufferZ.shift();
+                    }
+                });
+            }
+        }
+
+        // Análisis de BPM, RPM y varianza (cada 2 segundos)
+        function iniciarAnalisis() {
+            setInterval(() => {
+                if (!sistemaActivo) return;
+
+                const ahora = Date.now();
+                const ventana = bufferZ.filter(d => ahora - d.tiempo < 30000);
+                if (ventana.length < 50) return;
+
+                const valores = ventana.map(d => d.valor);
+                
+                // RPM (respiración)
+                let picosResp = 0;
+                for (let i = 2; i < valores.length - 2; i++) {
+                    if (valores[i] > valores[i-1] && valores[i] > valores[i-2] &&
+                        valores[i] > valores[i+1] && valores[i] > valores[i+2]) {
+                        picosResp++;
+                    }
+                }
+                const duracionMin = (ahora - ventana[0].tiempo) / 60000;
+                rpmActual = duracionMin > 0 ? Math.round(picosResp / duracionMin) : 12;
+                valorRPM.innerText = rpmActual;
+
+                // Varianza (estabilidad)
+                const media = valores.reduce((a, b) => a + b, 0) / valores.length;
+                const sumaCuadrados = valores.reduce((a, b) => a + Math.pow(b - media, 2), 0);
+                varianzaZ = sumaCuadrados / valores.length;
+
+                // BPM (cardíaco) simplificado
+                const mediaMovil = [];
+                for (let i = 0; i < valores.length; i++) {
+                    let suma = 0, count = 0;
+                    for (let j = Math.max(0, i-5); j < Math.min(valores.length, i+5); j++) {
+                        suma += valores[j];
+                        count++;
+                    }
+                    mediaMovil.push(suma / count);
+                }
+
+                const filtrada = [];
+                for (let i = 0; i < valores.length; i++) {
+                    filtrada.push(valores[i] - mediaMovil[i]);
+                }
+
+                let picosCard = 0;
+                const umbral = 0.02;
+                for (let i = 2; i < filtrada.length - 2; i++) {
+                    if (filtrada[i] > umbral && 
+                        filtrada[i] > filtrada[i-1] && filtrada[i] > filtrada[i-2] &&
+                        filtrada[i] > filtrada[i+1] && filtrada[i] > filtrada[i+2]) {
+                        picosCard++;
+                    }
+                }
+                const bpmEstimado = Math.round(picosCard / duracionMin);
+                if (bpmEstimado > 40 && bpmEstimado < 150) {
+                    bpmActual = bpmEstimado;
+                    valorBPM.innerText = bpmActual;
+                }
+
+                // Evaluar armonía (condición muy estricta)
+                const armonia = (varianzaZ < UMBRAL_VARIANZA_ARMONIA);
+                
+                if (armonia && !armoniaActiva) {
+                    activarEstadoCristalino();
+                } else if (!armonia && armoniaActiva) {
+                    desactivarEstadoCristalino();
+                }
+            }, 2000);
+        }
+
+        // ===========================================
+        // ESTADO CRISTALINO (ACTIVACIÓN)
+        // ===========================================
+        function activarEstadoCristalino() {
+            if (armoniaActiva) return;
+            armoniaActiva = true;
+            
+            bodyEl.classList.add('estado-armonico');
+            indicadorArmonia.style.display = 'flex';
+            
+            // Iniciar flash con Ley de Winter
+            iniciarFlashWinter();
+        }
+
+        function desactivarEstadoCristalino() {
+            if (!armoniaActiva) return;
+            armoniaActiva = false;
+            
+            bodyEl.classList.remove('estado-armonico');
+            indicadorArmonia.style.display = 'none';
+            
+            // Detener flash
+            detenerFlashWinter();
+        }
+
+        // ===========================================
+        // AUDIO BINAURAL (40 Hz)
+        // ===========================================
+        function iniciarAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            oscIzq = audioCtx.createOscillator();
+            oscDer = audioCtx.createOscillator();
+            oscIzq.type = 'sine';
+            oscDer.type = 'sine';
+            oscIzq.frequency.value = FREC_IZQ;
+            oscDer.frequency.value = FREC_DER;
+
+            gananciaIzq = audioCtx.createGain();
+            gananciaDer = audioCtx.createGain();
+            gananciaIzq.gain.value = 0;
+            gananciaDer.gain.value = 0;
+
+            oscIzq.connect(gananciaIzq);
+            oscDer.connect(gananciaDer);
+
+            merger = audioCtx.createChannelMerger(2);
+            gananciaIzq.connect(merger, 0, 0);
+            gananciaDer.connect(merger, 0, 1);
+            merger.connect(audioCtx.destination);
+
+            oscIzq.start();
+            oscDer.start();
+
+            // Modulación de pulso (Ley de Winter)
+            const inicioMod = Date.now();
+            const intervaloMod = setInterval(() => {
+                if (!sistemaActivo) {
+                    clearInterval(intervaloMod);
+                    return;
+                }
+
+                const t = (Date.now() - inicioMod) / 1000;
+                const ciclo = PHI;
+                const fase = (t % ciclo) / ciclo;
+
+                // Pulso logarítmico (ataque rápido)
+                let amplitud = Math.exp(-fase * 8);
+                amplitud = 0.05 + amplitud * 0.45;
+                gananciaIzq.gain.value = amplitud;
+                gananciaDer.gain.value = amplitud;
+
+                // Vibración con patrón áureo (15.4 ms ON / 9.5 ms OFF para 40 Hz)
+                if (fase < 0.1 && navigator.vibrate) {
+                    navigator.vibrate([15, 9]); // aproximado 15ms on, 9ms off
+                }
+            }, INTERVALO_PULSO);
+
+            return intervaloMod;
+        }
+
+        // ===========================================
+        // REGISTRO DE DATOS
+        // ===========================================
+        function iniciarRegistro() {
+            if (intervaloRegistro) clearInterval(intervaloRegistro);
+            intervaloRegistro = setInterval(() => {
+                if (!sistemaActivo) return;
+
+                const tiempoRel = (Date.now() - tiempoInicio) / 1000;
+                const armonia = armoniaActiva ? 1 : 0;
+
+                registros.push({
+                    t: tiempoRel.toFixed(2),
+                    x: ultimoX.toFixed(3),
+                    y: ultimoY.toFixed(3),
+                    z: ultimoZ.toFixed(3),
+                    bpm: bpmActual,
+                    rpm: rpmActual,
+                    varianza: varianzaZ.toFixed(6),
+                    armonia: armonia
+                });
+            }, INTERVALO_REGISTRO);
+        }
+
+        // ===========================================
+        // GENERAR CSV
+        // ===========================================
+        function descargarCSV() {
+            if (registros.length === 0) return;
+            let csv = 'tiempo,x,y,z,bpm,rpm,varianza,armonia\n';
+            registros.forEach(r => {
+                csv += `${r.t},${r.x},${r.y},${r.z},${r.bpm},${r.rpm},${r.varianza},${r.armonia}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `calcita_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // ===========================================
+        // CONTROL DE SESIÓN
+        // ===========================================
+        async function iniciarSesion() {
+            if (sistemaActivo) {
+                detenerSesion();
+                return;
+            }
+
+            sistemaActivo = true;
+            tiempoRestante = DURACION_SESION;
+            tiempoInicio = Date.now();
+            registros = [];
+            armoniaActiva = false;
+
+            btnIniciar.innerText = 'DETENER';
+            btnIniciar.classList.add('activo');
+
+            // Inicializar flash (solo una vez)
+            if (!flashStream) {
+                await initFlash();
+            }
+
+            activarWakeLock();
+            iniciarSensores();
+            iniciarAnalisis();
+
+            const intervaloMod = iniciarAudio();
+            iniciarRegistro();
+
+            const intervaloCuenta = setInterval(() => {
+                if (!sistemaActivo) {
+                    clearInterval(intervaloCuenta);
+                    return;
+                }
+                tiempoRestante--;
+                if (tiempoRestante <= 0) {
+                    detenerSesion();
+                } else {
+                    cuentaAtrasEl.innerText = formatearTiempo(tiempoRestante);
+                }
+            }, 1000);
+
+            window._intervaloMod = intervaloMod;
+            window._intervaloCuenta = intervaloCuenta;
+        }
+
+        function detenerSesion() {
+            if (!sistemaActivo) return;
+
+            sistemaActivo = false;
+
+            if (window._intervaloMod) clearInterval(window._intervaloMod);
+            if (window._intervaloCuenta) clearInterval(window._intervaloCuenta);
+            if (intervaloRegistro) clearInterval(intervaloRegistro);
+
+            if (oscIzq) {
+                oscIzq.stop();
+                oscIzq = null;
+            }
+            if (oscDer) {
+                oscDer.stop();
+                oscDer = null;
+            }
+            if (audioCtx) {
+                audioCtx.close();
+                audioCtx = null;
+            }
+
+            liberarWakeLock();
+            navigator.vibrate(0);
+            
+            // Detener flash y liberar cámara
+            detenerFlashWinter();
+            liberarFlash();
+
+            descargarCSV();
+
+            btnIniciar.innerText = 'INICIAR';
+            btnIniciar.classList.remove('activo');
+            cuentaAtrasEl.innerText = formatearTiempo(DURACION_SESION);
+            alertaDespegue.style.display = 'none';
+            bodyEl.classList.remove('estado-armonico');
+            indicadorArmonia.style.display = 'none';
+            enAlerta = false;
+        }
+
+        // ===========================================
+        // EVENTO DEL BOTÓN
+        // ===========================================
+        btnIniciar.addEventListener('click', iniciarSesion);
+
+        // Inicializar sensores pasivamente
+        iniciarSensores();
+    </script>
+</body>
+</html>
